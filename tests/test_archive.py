@@ -19,22 +19,42 @@ def testing_dir(tmp_path, monkeypatch):
 
 TURNS = [
     # written by the AI, first try accepted
-    {"kind": "chat", "source": "ai", "seconds": 2.0,
-     "model_calls": [{"agent": "Advisor", "accepted": True}]},
+    {
+        "kind": "chat",
+        "source": "ai",
+        "seconds": 2.0,
+        "model_calls": [{"agent": "Advisor", "accepted": True}],
+    },
     # no model call at all: code answered it
     {"kind": "chat", "source": "calculated", "seconds": 0.1, "model_calls": []},
     # turned down once for a made-up amount, then accepted
-    {"kind": "chat", "source": "ai", "seconds": 4.0,
-     "model_calls": [{"agent": "Advisor", "rejected": "amounts not in the facts: $42.00"},
-                     {"agent": "Advisor", "accepted": True}]},
+    {
+        "kind": "chat",
+        "source": "ai",
+        "seconds": 4.0,
+        "model_calls": [
+            {"agent": "Advisor", "rejected": "amounts not in the facts: $42.00"},
+            {"agent": "Advisor", "accepted": True},
+        ],
+    },
     # stopped before any model call
     {"kind": "chat", "source": "guardrail", "seconds": 0.0},
     # turned down and never fixed, so the calculated text was shown
-    {"kind": "daily", "source": "calculated", "seconds": 6.0,
-     "model_calls": [{"agent": "Coach", "rejected": "amounts not in the facts: $5.00"}]},
+    {
+        "kind": "daily",
+        "source": "calculated",
+        "seconds": 6.0,
+        "model_calls": [
+            {"agent": "Coach", "rejected": "amounts not in the facts: $5.00"}
+        ],
+    },
     # the model errored
-    {"kind": "chat", "source": "failed", "seconds": 40.0,
-     "model_calls": [{"agent": "Advisor", "error": "TimeoutError: "}]},
+    {
+        "kind": "chat",
+        "source": "failed",
+        "seconds": 40.0,
+        "model_calls": [{"agent": "Advisor", "error": "TimeoutError: "}],
+    },
 ]
 
 
@@ -45,7 +65,9 @@ def write_log(path, rows=TURNS):
 # ------------------------------------------------------------------ reading the log
 def test_read_log_skips_a_damaged_line(tmp_path):
     f = tmp_path / "dev.jsonl"
-    f.write_text('{"kind": "chat"}\nnot json at all\n\n{"kind": "daily"}\n', encoding="utf-8")
+    f.write_text(
+        '{"kind": "chat"}\nnot json at all\n\n{"kind": "daily"}\n', encoding="utf-8"
+    )
     assert [r["kind"] for r in archive.read_log(f)] == ["chat", "daily"]
 
 
@@ -66,7 +88,7 @@ def test_ai_stats_counts_every_outcome():
 def test_ai_stats_counts_the_grounding_check():
     a = archive.ai_stats(TURNS)
     assert a["calls"] == 5
-    assert a["rejected"] == 2          # one fixed on the retry, one not
+    assert a["rejected"] == 2  # one fixed on the retry, one not
     assert a["fixed_on_retry"] == 1
     assert a["gave_up"] == 1
     assert a["call_errors"] == 1
@@ -75,7 +97,7 @@ def test_ai_stats_counts_the_grounding_check():
 def test_ai_stats_reports_the_slowest_turn():
     a = archive.ai_stats(TURNS)
     assert a["seconds_worst"] == 40.0
-    assert a["seconds_usual"] == 4.0   # the middle turn, not the average
+    assert a["seconds_usual"] == 4.0  # the middle turn, not the average
 
 
 def test_ai_stats_of_nothing():
@@ -116,10 +138,14 @@ def test_snapshot_keeps_the_files_and_clears_the_app(testing_dir, tmp_path):
     assert s["saved"] and s["cleared"] and s["number"] == 1
     for name in ("budgetwise.db", "dev_turns.jsonl", "summary.md", "summary.json"):
         assert (folder / name).is_file(), name
-    kept = sqlite3.connect(folder / "budgetwise.db").execute("SELECT COUNT(*) FROM spending").fetchone()[0]
-    assert kept == rows_before                                   # the copy holds the run
-    assert db.one("SELECT COUNT(*) n FROM spending")["n"] == 0    # the app is empty
-    assert (tmp_path / "dev.jsonl").read_text() == ""             # the log starts over
+    kept = (
+        sqlite3.connect(folder / "budgetwise.db")
+        .execute("SELECT COUNT(*) FROM spending")
+        .fetchone()[0]
+    )
+    assert kept == rows_before  # the copy holds the run
+    assert db.one("SELECT COUNT(*) n FROM spending")["n"] == 0  # the app is empty
+    assert (tmp_path / "dev.jsonl").read_text() == ""  # the log starts over
 
 
 def test_snapshot_can_keep_the_app_as_it_is(testing_dir, tmp_path):
@@ -185,7 +211,7 @@ def test_history_has_a_row_for_every_run(testing_dir, tmp_path):
     history = (testing_dir / "README.md").read_text()
     assert "first run" in history and "second run" in history
     rows = [l for l in history.splitlines() if l.startswith("| ")]
-    assert len(rows) == 3          # the header, the divider is not counted, plus two runs
+    assert len(rows) == 3  # the header, the divider is not counted, plus two runs
     assert "2 sessions saved" in history
 
 

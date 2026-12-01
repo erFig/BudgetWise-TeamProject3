@@ -103,15 +103,15 @@ AI coach: on (gpt-oss)
 
 ## The four tabs
 
-| Tab | The question it answers | What is on it |
-|---|---|---|
-| **Home** | "Am I on track?" | Your goal and progress, this week's amount, today's tip from the coach, and a box to type what you spent or earned. |
+| Tab          | The question it answers   | What is on it                                                                                                                                                |
+| ------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Home**     | "Am I on track?"          | Your goal and progress, this week's amount, today's tip from the coach, and a box to type what you spent or earned.                                          |
 | **Spending** | "Where does my money go?" | Pick a month: the AI review of that month, a category chart, a day-by-day chart, money in and out, statement upload, and every entry with search and delete. |
-| **Coach** | "What should I do?" | Ask anything about your money. Answers use your real numbers and name your real stores. |
-| **You** | "Change my goal." | Edit the goal amount or date, see past goals, and manage your data. |
+| **Coach**    | "What should I do?"       | Ask anything about your money. Answers use your real numbers and name your real stores.                                                                      |
+| **You**      | "Change my goal."         | Edit the goal amount or date, see past goals, and manage your data.                                                                                          |
 
 Under key numbers there is a small grey line showing the math, for example
-*"$490.00 to go ÷ 12 weeks left, rounded up to the cent"*, so anyone can check it.
+_"$490.00 to go ÷ 12 weeks left, rounded up to the cent"_, so anyone can check it.
 
 ---
 
@@ -122,24 +122,24 @@ Under key numbers there is a small grey line showing the math, for example
 The design follows one rule: **code does the math, the AI explains it, and you confirm anything
 that gets saved.**
 
-| Job | Who does it | Why |
-|---|---|---|
-| Every number on screen (weekly plan, on track, totals, left over) | Code (`bw/engine.py`) | Numbers have to be right every time. |
-| Reading what you type ("$12 lunch and $4 coffee") | Code (`bw/parse.py`) | In testing, normal sentences confused the AI. |
-| Reading bank and card statements | Code (`bw/importer.py`, `bw/ledger.py`) | Bank or card is worked out per file, and nothing is counted twice. |
-| Saving anything | A form you confirm | You always see what gets saved. The AI cannot save. |
-| The daily tip, chat answers, the monthly review | AI agents (`bw/ai.py`) | This is where AI actually helps: explaining and advising. |
+| Job                                                               | Who does it                             | Why                                                                |
+| ----------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------ |
+| Every number on screen (weekly plan, on track, totals, left over) | Code (`bw/engine.py`)                   | Numbers have to be right every time.                               |
+| Reading what you type ("$12 lunch and $4 coffee")                 | Code (`bw/parse.py`)                    | In testing, normal sentences confused the AI.                      |
+| Reading bank and card statements                                  | Code (`bw/importer.py`, `bw/ledger.py`) | Bank or card is worked out per file, and nothing is counted twice. |
+| Saving anything                                                   | A form you confirm                      | You always see what gets saved. The AI cannot save.                |
+| The daily tip, chat answers, the monthly review                   | AI agents (`bw/ai.py`)                  | This is where AI actually helps: explaining and advising.          |
 
 ### The three AI agents
 
 All three use the OpenAI Agents SDK with the `gpt-oss` model on NRP. They can only read. None
 of them has tools, and none of them can change your data.
 
-| Agent | What it writes | What it reads |
-|---|---|---|
-| **Coach** | The daily tip on Home | Your goal's name and one fact the code picked for today |
-| **Advisor** | Answers in the Coach tab | A fact sheet the code builds, the most useful findings, a guide to how the app works, and the best-matching budgeting guide (CFPB and Penn State Extension) |
-| **Reviewer** | The monthly review on Spending | What the code found in that month, most useful first |
+| Agent        | What it writes                 | What it reads                                                                                                                                               |
+| ------------ | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Coach**    | The daily tip on Home          | Your goal's name and one fact the code picked for today                                                                                                     |
+| **Advisor**  | Answers in the Coach tab       | A fact sheet the code builds, the most useful findings, a guide to how the app works, and the best-matching budgeting guide (CFPB and Penn State Extension) |
+| **Reviewer** | The monthly review on Spending | What the code found in that month, most useful first                                                                                                        |
 
 ### Safety checks around every AI answer
 
@@ -158,30 +158,30 @@ M4 had many features and a large multi-agent system. User testing showed that pe
 hard to follow, and that its numbers and conversations were not reliable enough. We rebuilt it
 around one promise: **help someone build one savings fund.**
 
-| | M4 | Final version |
-|---|---|---|
-| **Main idea** | Budget tracker, safe-to-spend calculator, bill forecaster and advisor in one chat | One savings goal, with an exact weekly amount |
-| **Who decides the next step** | The AI routed every message, chose tools and asked follow-up questions | Code reads the message, you confirm a form, then code saves it |
-| **Saving data** | The AI saved records through tools, and sometimes said something was saved when it wasn't | Only checked forms can save. The AI can only read. |
-| **Numbers** | "Safe to spend" needed your balance, payday and bills, which users often didn't know | Only numbers that can be exact: weekly plan, on track, spending, left over |
-| **Agents** | Several agents with handoffs, an MCP tool server and a vector database | Three read-only agents, each with one narrow job. No handoffs. |
-| **Conversation** | The AI and a separate question controller could both ask at once, causing loops | One flow. The coach never ends with a question. |
-| **Screens** | Agent timelines, tool activity and setup questions on one page | Four tabs, each answering one question |
-| **Statements** | One bank CSV format | Almost any CSV, bank or card worked out per file, safe to upload twice |
-| **Testing** | Unit tests of single functions | Unit tests, browser tests, and saved test sessions that keep every run |
+|                               | M4                                                                                        | Final version                                                              |
+| ----------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Main idea**                 | Budget tracker, safe-to-spend calculator, bill forecaster and advisor in one chat         | One savings goal, with an exact weekly amount                              |
+| **Who decides the next step** | The AI routed every message, chose tools and asked follow-up questions                    | Code reads the message, you confirm a form, then code saves it             |
+| **Saving data**               | The AI saved records through tools, and sometimes said something was saved when it wasn't | Only checked forms can save. The AI can only read.                         |
+| **Numbers**                   | "Safe to spend" needed your balance, payday and bills, which users often didn't know      | Only numbers that can be exact: weekly plan, on track, spending, left over |
+| **Agents**                    | Several agents with handoffs, an MCP tool server and a vector database                    | Three read-only agents, each with one narrow job. No handoffs.             |
+| **Conversation**              | The AI and a separate question controller could both ask at once, causing loops           | One flow. The coach never ends with a question.                            |
+| **Screens**                   | Agent timelines, tool activity and setup questions on one page                            | Four tabs, each answering one question                                     |
+| **Statements**                | One bank CSV format                                                                       | Almost any CSV, bank or card worked out per file, safe to upload twice     |
+| **Testing**                   | Unit tests of single functions                                                            | Unit tests, browser tests, and saved test sessions that keep every run     |
 
 **What we learned:** AI is useful for explaining and personal advice. Code should own the math,
 the flow and the saving. A focused product is more useful than a complicated one.
 
 ### Changes after our user testing
 
-| What testers told us | What we changed |
-|---|---|
-| The app looked unfinished | A cleaner design with four simple tabs |
-| Hard to tell if they were on track | "On track" or "Behind", with the reason and the math shown |
-| The AI made up numbers | Every amount is checked. Answers name real stores and amounts. |
-| They wanted their real bank data, not typing | Statement upload that reads almost any CSV |
-| Some numbers were guesses ("you'll reach it on…") | All forecasts removed. Only exact numbers remain. |
+| What testers told us                              | What we changed                                                |
+| ------------------------------------------------- | -------------------------------------------------------------- |
+| The app looked unfinished                         | A cleaner design with four simple tabs                         |
+| Hard to tell if they were on track                | "On track" or "Behind", with the reason and the math shown     |
+| The AI made up numbers                            | Every amount is checked. Answers name real stores and amounts. |
+| They wanted their real bank data, not typing      | Statement upload that reads almost any CSV                     |
+| Some numbers were guesses ("you'll reach it on…") | All forecasts removed. Only exact numbers remain.              |
 
 ---
 
@@ -218,10 +218,10 @@ Result on 30 Nov 2026: **13 of 13 passed**. The results are in `tests/results/fi
 
 These are for the team. They are off unless you turn them on in `.env`.
 
-| Setting in `.env` | What it does |
-|---|---|
-| `BUDGETWISE_DEVLOG=1` | Writes every AI turn and everything you do to `logs/dev_turns.jsonl`: what you typed, the exact prompt sent to the AI, its reply, and whether the checks accepted it. |
-| `BUDGETWISE_DEVTOOLS=1` | Adds a **Testing tools** card at the bottom of the You tab to save a run and start fresh. |
+| Setting in `.env`       | What it does                                                                                                                                                          |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BUDGETWISE_DEVLOG=1`   | Writes every AI turn and everything you do to `logs/dev_turns.jsonl`: what you typed, the exact prompt sent to the AI, its reply, and whether the checks accepted it. |
+| `BUDGETWISE_DEVTOOLS=1` | Adds a **Testing tools** card at the bottom of the You tab to save a run and start fresh.                                                                             |
 
 **To save a run and start fresh**, stop the app and run:
 

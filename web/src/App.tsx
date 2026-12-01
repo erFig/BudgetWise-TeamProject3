@@ -11,7 +11,10 @@ import Coach from "@/pages/Coach";
 import Profile from "@/pages/Profile";
 
 export default function App() {
-  const { data, isLoading, error } = useQuery({ queryKey: ["state"], queryFn: api.state });
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["state"],
+    queryFn: api.state,
+  });
   const loc = useLocation();
   if (isLoading)
     return (
@@ -24,11 +27,15 @@ export default function App() {
       <div className="grid min-h-screen place-items-center p-6 text-center">
         <div>
           <Logo className="justify-center" />
-          <p className="mt-4 text-muted">Can't reach the BudgetWise server. Is <code>python run.py</code> still running?</p>
+          <p className="mt-4 text-muted">
+            Can't reach the BudgetWise server. Is <code>python run.py</code>{" "}
+            still running?
+          </p>
         </div>
       </div>
     );
-  if (!data.has_goal && loc.pathname !== "/welcome") return <Navigate to="/welcome" replace />;
+  if (!data.has_goal && loc.pathname !== "/welcome")
+    return <Navigate to="/welcome" replace />;
   return (
     <SheetsProvider>
       <Routes>
@@ -36,8 +43,14 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="/spending" element={<Spending />} />
-          <Route path="/activity" element={<Navigate to="/spending" replace />} />
-          <Route path="/insights" element={<Navigate to="/spending" replace />} />
+          <Route
+            path="/activity"
+            element={<Navigate to="/spending" replace />}
+          />
+          <Route
+            path="/insights"
+            element={<Navigate to="/spending" replace />}
+          />
           <Route path="/coach" element={<Coach />} />
           <Route path="/you" element={<Profile />} />
           <Route path="*" element={<Navigate to="/" replace />} />

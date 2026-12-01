@@ -16,7 +16,10 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
+from fastapi.exception_handlers import (
+    http_exception_handler,
+    request_validation_exception_handler,
+)
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.responses import FileResponse
@@ -35,18 +38,36 @@ app = FastAPI(title="BudgetWise v2")
 @app.exception_handler(StarletteHTTPException)
 async def _refused(request, exc):
     """Log anything the app turned down (a wrong amount, a date in the past) with the reason it gave."""
-    if request.method != "GET" and request.url.path.startswith("/api/") and request.url.path != "/api/import":
-        devlog.event("refused", request=f"{request.method} {request.url.path}", status=exc.status_code,
-                     app_said=exc.detail)
+    if (
+        request.method != "GET"
+        and request.url.path.startswith("/api/")
+        and request.url.path != "/api/import"
+    ):
+        devlog.event(
+            "refused",
+            request=f"{request.method} {request.url.path}",
+            status=exc.status_code,
+            app_said=exc.detail,
+        )
     return await http_exception_handler(request, exc)
 
 
 @app.exception_handler(RequestValidationError)
 async def _invalid(request, exc):
     """A form sent something the checks don't allow. Log what it was and which check stopped it."""
-    devlog.event("refused", request=f"{request.method} {request.url.path}", status=422,
-                 problems=[{"field": ".".join(str(x) for x in e.get("loc", [])[1:]), "sent": e.get("input"),
-                            "check": e.get("msg")} for e in exc.errors()])
+    devlog.event(
+        "refused",
+        request=f"{request.method} {request.url.path}",
+        status=422,
+        problems=[
+            {
+                "field": ".".join(str(x) for x in e.get("loc", [])[1:]),
+                "sent": e.get("input"),
+                "check": e.get("msg"),
+            }
+            for e in exc.errors()
+        ],
+    )
     return await request_validation_exception_handler(request, exc)
 
 
@@ -176,17 +197,26 @@ class SettingsIn(BaseModel):
 @app.get("/api/state")
 def state():
     today = db.today()
-    return {"today": today.isoformat(), "has_goal": engine.active_goal() is not None,
-            "name": db.get_setting("name"), "ai": ai.status(), "demo": db.get_setting("demo", False),
-            "categories": [{"id": c, "label": label(c)} for c in LOG_CATEGORIES],
-            "default_payment": db.get_setting("default_payment", "account")}
+    return {
+        "today": today.isoformat(),
+        "has_goal": engine.active_goal() is not None,
+        "name": db.get_setting("name"),
+        "ai": ai.status(),
+        "demo": db.get_setting("demo", False),
+        "categories": [{"id": c, "label": label(c)} for c in LOG_CATEGORIES],
+        "default_payment": db.get_setting("default_payment", "account"),
+    }
 
 
 @app.get("/api/home")
 def home():
     today = db.today()
-    return {"goal": engine.goal_status(today), "daily": daily_card(today),
-            "quick": engine.quick_buttons(), "recent": engine.activity(5)}
+    return {
+        "goal": engine.goal_status(today),
+        "daily": daily_card(today),
+        "quick": engine.quick_buttons(),
+        "recent": engine.activity(5),
+    }
 
 
 # ------------------------------------------------------------------ goal and fund
@@ -227,8 +257,10 @@ def finish_goal(gid: str):
 
 @app.get("/api/goals")
 def goals():
-    rows = db.q("SELECT g.*, (SELECT COALESCE(SUM(amount),0) FROM fund WHERE goal_id=g.id) saved FROM goals g "
-                "ORDER BY created DESC")
+    rows = db.q(
+        "SELECT g.*, (SELECT COALESCE(SUM(amount),0) FROM fund WHERE goal_id=g.id) saved FROM goals g "
+        "ORDER BY created DESC"
+    )
     return {"goals": rows}
 
 
@@ -250,7 +282,11 @@ def spending(s: SpendIn):
     devlog.event("save_spending", saved=[i.model_dump() for i in s.items])
     db.set_setting("default_payment", s.items[-1].payment)
     _mark_logged()
-    return {"ids": ids, "kind": "spend", "total": round(sum(i.amount for i in s.items), 2)}
+    return {
+        "ids": ids,
+        "kind": "spend",
+        "total": round(sum(i.amount for i in s.items), 2),
+    }
 
 
 @app.post("/api/income")
@@ -313,22 +349,38 @@ def spending_page(month: str | None = None):
         months = sorted(set(months) | {m}, reverse=True)
     review = db.get_setting(f"review:{m}")
     if review and review.get("sig") != _findings_sig(engine.review_findings(m, today)):
-        review = None          # the month's numbers changed since it was written, so write it again
-    return {"month": m, "months": [{"id": x, "label": engine.month_label(x)} for x in months],
-            "summary": engine.month_summary(m, today), "entries": engine.month_entries(m),
-            "review": review,
-            "imports": [_import_row(r) for r in db.q("SELECT * FROM imports ORDER BY created DESC, rowid DESC")]}
+        review = (
+            None  # the month's numbers changed since it was written, so write it again
+        )
+    return {
+        "month": m,
+        "months": [{"id": x, "label": engine.month_label(x)} for x in months],
+        "summary": engine.month_summary(m, today),
+        "entries": engine.month_entries(m),
+        "review": review,
+        "imports": [
+            _import_row(r)
+            for r in db.q("SELECT * FROM imports ORDER BY created DESC, rowid DESC")
+        ],
+    }
 
 
 def _import_row(r: dict) -> dict:
     """One uploaded file as the Spending page shows it: what it was read as, and why."""
     info = json.loads(r.pop("info") or "{}") if r.get("info") else {}
     r.pop("file_hash", None)
-    return {**r, "why": info.get("why"), "counts": info.get("counts", {}), "problems": info.get("problems", {})}
+    return {
+        **r,
+        "why": info.get("why"),
+        "counts": info.get("counts", {}),
+        "problems": info.get("problems", {}),
+    }
 
 
 @app.post("/api/import")
-async def import_csv(file: UploadFile = File(...), kind: Literal["auto", "bank", "card"] = Form("auto")):
+async def import_csv(
+    file: UploadFile = File(...), kind: Literal["auto", "bank", "card"] = Form("auto")
+):
     """Add a CSV. 'auto' works out whether it is a bank account or a credit card."""
     raw = await file.read()
     name = file.filename or "upload.csv"
@@ -341,10 +393,20 @@ async def import_csv(file: UploadFile = File(...), kind: Literal["auto", "bank",
         devlog.event("import", file=name, ok=False, problem=str(exc))
         raise HTTPException(400, str(exc))
     except Exception as exc:
-        devlog.event("import", file=name, ok=False, problem=f"{type(exc).__name__}: {exc}"[:300])
-        raise HTTPException(400, "BudgetWise couldn't read that file. Download your transactions as a CSV and try again.")
-    devlog.event("import", file=name, ok=True, asked=kind,
-                 result={k: v for k, v in result.items() if k not in ("columns",)})
+        devlog.event(
+            "import", file=name, ok=False, problem=f"{type(exc).__name__}: {exc}"[:300]
+        )
+        raise HTTPException(
+            400,
+            "BudgetWise couldn't read that file. Download your transactions as a CSV and try again.",
+        )
+    devlog.event(
+        "import",
+        file=name,
+        ok=True,
+        asked=kind,
+        result={k: v for k, v in result.items() if k not in ("columns",)},
+    )
     if result.get("duplicate_file"):
         return {"result": result, "month": None}
     # the newest month in the file is the one people want to see first
@@ -378,9 +440,15 @@ async def _review(month: str):
     gs = engine.goal_status(today)
     facts = {"month": engine.month_label(month), "goal": gs["name"] if gs else None}
     rev = await ai.review(findings, facts)
-    devlog.write("review", month=month, findings=[f["id"] for f in findings], source=rev["source"],
-                 model_calls=rev.pop("calls", None),
-                 you_saw={"summary": rev["summary"], "points": rev["points"]}, seconds=rev.get("seconds"))
+    devlog.write(
+        "review",
+        month=month,
+        findings=[f["id"] for f in findings],
+        source=rev["source"],
+        model_calls=rev.pop("calls", None),
+        you_saw={"summary": rev["summary"], "points": rev["points"]},
+        seconds=rev.get("seconds"),
+    )
     rev["date"] = today.isoformat()
     rev["month"] = month
     rev["sig"] = _findings_sig(findings)
@@ -392,7 +460,10 @@ def _findings_sig(findings: list[dict]) -> str:
     """A fingerprint of the findings, so a review is rewritten when its numbers change."""
     import hashlib
     import json
-    return hashlib.sha1(json.dumps([(f["title"], f["detail"]) for f in findings]).encode()).hexdigest()[:12]
+
+    return hashlib.sha1(
+        json.dumps([(f["title"], f["detail"]) for f in findings]).encode()
+    ).hexdigest()[:12]
 
 
 # ------------------------------------------------------------------ typed messages and chat
@@ -416,7 +487,13 @@ def _read(text: str) -> dict:
 def chat_history():
     rows = db.q("SELECT * FROM chat ORDER BY created DESC, rowid DESC LIMIT 60")
     import json
-    return {"messages": [{**r, "meta": json.loads(r["meta"]) if r["meta"] else None} for r in reversed(rows)]}
+
+    return {
+        "messages": [
+            {**r, "meta": json.loads(r["meta"]) if r["meta"] else None}
+            for r in reversed(rows)
+        ]
+    }
 
 
 @app.delete("/api/chat")
@@ -430,80 +507,180 @@ def clear_chat():
 async def chat(t: TextIn):
     """One turn. Code reads the message first; only real questions go to the AI."""
     import json
+
     started = time.time()
     text = t.text.strip()
     _chat_add("user", text)
     check = guardrails.check_user_input(text)
     if check.blocked:
-        reply = {"type": "text", "text": check.message, "source": "guardrail", "actions": []}
+        reply = {
+            "type": "text",
+            "text": check.message,
+            "source": "guardrail",
+            "actions": [],
+        }
         _chat_add("assistant", reply["text"], reply)
-        devlog.write("chat", you_typed=text, code_read="blocked by the input guardrail",
-                     source="guardrail", you_saw=reply["text"], seconds=round(time.time() - started, 2))
+        devlog.write(
+            "chat",
+            you_typed=text,
+            code_read="blocked by the input guardrail",
+            source="guardrail",
+            you_saw=reply["text"],
+            seconds=round(time.time() - started, 2),
+        )
         return reply
     if guardrails.looks_like_nonsense(text):
-        reply = {"type": "text", "source": "unclear",
-                 "text": "I didn't catch that. You can ask about your goal or your spending, or type a purchase "
-                         "like \"12 lunch\" to log it.",
-                 "actions": [{"label": q, "action": "retry", "text": q} for q in
-                             ("How am I doing on my goal?", "Where can I save money?")]}
+        reply = {
+            "type": "text",
+            "source": "unclear",
+            "text": "I didn't catch that. You can ask about your goal or your spending, or type a purchase "
+            'like "12 lunch" to log it.',
+            "actions": [
+                {"label": q, "action": "retry", "text": q}
+                for q in ("How am I doing on my goal?", "Where can I save money?")
+            ],
+        }
         _chat_add("assistant", reply["text"], reply)
-        devlog.write("chat", you_typed=text, code_read="didn't look like words", source="unclear",
-                     you_saw=reply["text"], seconds=round(time.time() - started, 2))
+        devlog.write(
+            "chat",
+            you_typed=text,
+            code_read="didn't look like words",
+            source="unclear",
+            you_saw=reply["text"],
+            seconds=round(time.time() - started, 2),
+        )
         return reply
     r = _read(text)
     if r["intent"] == "afford":
         a = r["afford"]
-        reply = {"type": "text", "text": a["text"], "source": "calculated", "afford": a,
-                 "actions": [{"label": "Log it as spending", "action": "log", "amount": a["amount"]},
-                             {"label": f"Add {engine.money(a['amount'])} to my fund instead", "action": "fund",
-                              "amount": a["amount"]}] if engine.active_goal() else []}
+        reply = {
+            "type": "text",
+            "text": a["text"],
+            "source": "calculated",
+            "afford": a,
+            "actions": (
+                [
+                    {
+                        "label": "Log it as spending",
+                        "action": "log",
+                        "amount": a["amount"],
+                    },
+                    {
+                        "label": f"Add {engine.money(a['amount'])} to my fund instead",
+                        "action": "fund",
+                        "amount": a["amount"],
+                    },
+                ]
+                if engine.active_goal()
+                else []
+            ),
+        }
     elif r["intent"] != "question":
-        reply = {"type": "draft", "draft": r, "text": _draft_text(r), "source": "calculated", "actions": []}
+        reply = {
+            "type": "draft",
+            "draft": r,
+            "text": _draft_text(r),
+            "source": "calculated",
+            "actions": [],
+        }
     else:
-        history = db.q("SELECT role, text FROM chat ORDER BY created DESC, rowid DESC LIMIT 7")[1:][::-1]
+        history = db.q(
+            "SELECT role, text FROM chat ORDER BY created DESC, rowid DESC LIMIT 7"
+        )[1:][::-1]
         out = await ai.answer(text, engine.facts_for_ai(), history)
-        reply = {"type": "text", "text": out["text"], "source": out["source"], "sources": out.get("sources", []),
-                 "seconds": out.get("seconds"), "calls": out.get("calls"),
-                 "actions": _actions_for(text) if out["source"] in ("ai", "guide") else []}
+        reply = {
+            "type": "text",
+            "text": out["text"],
+            "source": out["source"],
+            "sources": out.get("sources", []),
+            "seconds": out.get("seconds"),
+            "calls": out.get("calls"),
+            "actions": _actions_for(text) if out["source"] in ("ai", "guide") else [],
+        }
         if out.get("ai_failed"):
-            reply["actions"] = [{"label": "Ask the AI again", "action": "retry", "text": text}] + _actions_for(text)[:1]
-    calls = reply.pop("calls", None)          # the prompts go to the dev log only, never to the browser or the database
+            reply["actions"] = [
+                {"label": "Ask the AI again", "action": "retry", "text": text}
+            ] + _actions_for(text)[:1]
+    calls = reply.pop(
+        "calls", None
+    )  # the prompts go to the dev log only, never to the browser or the database
     _chat_add("assistant", reply["text"], reply)
-    devlog.write("chat", you_typed=text, intent=r["intent"], code_read=r, source=reply["source"],
-                 model_calls=calls, you_saw=reply["text"],
-                 buttons=[a["label"] for a in reply["actions"]], seconds=round(time.time() - started, 2))
+    devlog.write(
+        "chat",
+        you_typed=text,
+        intent=r["intent"],
+        code_read=r,
+        source=reply["source"],
+        model_calls=calls,
+        you_saw=reply["text"],
+        buttons=[a["label"] for a in reply["actions"]],
+        seconds=round(time.time() - started, 2),
+    )
     return reply
 
 
 def _draft_text(r: dict) -> str:
-    return {"spend": "Here's what I read. Check it and tap Save.",
-            "income": "Money in! Check it and tap Save.",
-            "fund_add": "Nice. Confirm and I'll add it to your fund.",
-            "fund_take": "Confirm and I'll take it out of your fund.",
-            "goal": "Here's the goal I read. Check it before saving.",
-            "unclear": "What was this amount for?"}.get(r["intent"], "Check this and tap Save.")
+    return {
+        "spend": "Here's what I read. Check it and tap Save.",
+        "income": "Money in! Check it and tap Save.",
+        "fund_add": "Nice. Confirm and I'll add it to your fund.",
+        "fund_take": "Confirm and I'll take it out of your fund.",
+        "goal": "Here's the goal I read. Check it before saving.",
+        "unclear": "What was this amount for?",
+    }.get(r["intent"], "Check this and tap Save.")
 
 
 def _actions_for(question: str) -> list[dict]:
     """Next steps under an AI answer. Chosen by code from the topic, never by the model."""
     low = question.lower()
     acts = []
-    if re.search(r"\b(adjust|change|edit|lower|raise|update|move|push)\b", low) and re.search(
-            r"\b(goal|save|saving|plan|weekly|week|date|deadline|amount|target)\b", low):
+    if re.search(
+        r"\b(adjust|change|edit|lower|raise|update|move|push)\b", low
+    ) and re.search(
+        r"\b(goal|save|saving|plan|weekly|week|date|deadline|amount|target)\b", low
+    ):
         acts.append({"label": "Change my goal", "to": "/you"})
-    if any(w in low for w in ("spend", "spent", "food", "eat", "where", "category", "habit", "cut", "subscription")):
+    if any(
+        w in low
+        for w in (
+            "spend",
+            "spent",
+            "food",
+            "eat",
+            "where",
+            "category",
+            "habit",
+            "cut",
+            "subscription",
+        )
+    ):
         acts.append({"label": "See my spending", "to": "/spending"})
-    if any(w in low for w in ("save", "saving", "goal", "fund", "faster", "sooner", "reach")):
+    if any(
+        w in low
+        for w in ("save", "saving", "goal", "fund", "faster", "sooner", "reach")
+    ):
         acts.append({"label": "Add to my fund", "action": "fund"})
     if not acts:
-        acts = [{"label": "Add to my fund", "action": "fund"}, {"label": "Log spending", "action": "log"}]
+        acts = [
+            {"label": "Add to my fund", "action": "fund"},
+            {"label": "Log spending", "action": "log"},
+        ]
     return acts[:2]
 
 
 def _chat_add(role: str, text: str, meta: dict | None = None):
     import json
-    db.x("INSERT INTO chat(id,role,text,meta,created) VALUES(?,?,?,?,?)",
-         (db.new_id(), role, text, json.dumps(meta, default=str) if meta else None, db.now()))
+
+    db.x(
+        "INSERT INTO chat(id,role,text,meta,created) VALUES(?,?,?,?,?)",
+        (
+            db.new_id(),
+            role,
+            text,
+            json.dumps(meta, default=str) if meta else None,
+            db.now(),
+        ),
+    )
 
 
 # ------------------------------------------------------------------ daily message
@@ -518,14 +695,24 @@ def daily_card(today: date) -> dict:
         row = db.one("SELECT * FROM daily WHERE date=?", (iso,))
     g = engine.active_goal()
     yesterday = today - timedelta(days=1)
-    if (g and date.fromisoformat(g["created"][:10]) <= yesterday and row["answer"] is None
-            and not engine.logged_on(yesterday)):
+    if (
+        g
+        and date.fromisoformat(g["created"][:10]) <= yesterday
+        and row["answer"] is None
+        and not engine.logged_on(yesterday)
+    ):
         if not row["asked"]:
             db.x("UPDATE daily SET asked=1 WHERE date=?", (iso,))
-        return {"kind": "question", "date": yesterday.isoformat(), "day_text": engine.nice(yesterday),
-                "title": "Quick check-in", "message": f"Did you spend anything yesterday ({engine.nice(yesterday)})?"}
+        return {
+            "kind": "question",
+            "date": yesterday.isoformat(),
+            "day_text": engine.nice(yesterday),
+            "title": "Quick check-in",
+            "message": f"Did you spend anything yesterday ({engine.nice(yesterday)})?",
+        }
     if row["advice"]:
         import json
+
         adv = json.loads(row["advice"])
         # If the fact today's advice was about is no longer true (the first deposit was made,
         # the goal got back on track), write a new one instead of showing old advice.
@@ -551,12 +738,17 @@ def daily_answer(a: DailyAnswer):
 @app.post("/api/daily/advice")
 async def daily_advice(refresh: bool = False):
     import json
+
     today = db.today()
     iso = today.isoformat()
     daily_card(today)
     row = db.one("SELECT * FROM daily WHERE date=?", (iso,))
     if row["advice"] and not refresh:
-        return {"kind": "advice", **json.loads(row["advice"]), "source": row["advice_source"]}
+        return {
+            "kind": "advice",
+            **json.loads(row["advice"]),
+            "source": row["advice_source"],
+        }
     focus = _pick_focus(today)
     # The Coach sees only today's one fact and the goal's name, so every number it can use
     # is a number in that fact, with that fact's meaning.
@@ -565,12 +757,24 @@ async def daily_advice(refresh: bool = False):
     fact = {"title": focus["title"], "detail": focus["detail"]} if focus else None
     out = await ai.daily_advice(seen, fact)
     action = focus["action"] if focus else {"label": "Add to my fund", "action": "fund"}
-    devlog.write("daily", fact_code_picked=focus["id"] if focus else None, source=out["source"],
-                 model_calls=out.get("calls"), you_saw={"title": out["title"], "message": out["message"]},
-                 seconds=out.get("seconds"))
-    adv = {"title": out["title"], "message": out["message"], "focus": focus["id"] if focus else None,
-           "action": action}
-    db.x("UPDATE daily SET advice=?, advice_source=? WHERE date=?", (json.dumps(adv), out["source"], iso))
+    devlog.write(
+        "daily",
+        fact_code_picked=focus["id"] if focus else None,
+        source=out["source"],
+        model_calls=out.get("calls"),
+        you_saw={"title": out["title"], "message": out["message"]},
+        seconds=out.get("seconds"),
+    )
+    adv = {
+        "title": out["title"],
+        "message": out["message"],
+        "focus": focus["id"] if focus else None,
+        "action": action,
+    }
+    db.x(
+        "UPDATE daily SET advice=?, advice_source=? WHERE date=?",
+        (json.dumps(adv), out["source"], iso),
+    )
     return {"kind": "advice", **adv, "source": out["source"]}
 
 
@@ -584,9 +788,13 @@ def _pick_focus(today: date) -> dict | None:
     if facts and facts[0]["id"] in engine.GOAL_FIRST:
         pick = facts[0]
     else:
-        pick = next((f for f in facts if f["id"] not in used), facts[0] if facts else None)
+        pick = next(
+            (f for f in facts if f["id"] not in used), facts[0] if facts else None
+        )
     if pick:
-        recent = [(d, f) for d, f in recent if d >= cutoff and d != today.isoformat()] + [(today.isoformat(), pick["id"])]
+        recent = [
+            (d, f) for d, f in recent if d >= cutoff and d != today.isoformat()
+        ] + [(today.isoformat(), pick["id"])]
         db.set_setting("recent_focus", recent)
     return pick
 
@@ -595,13 +803,23 @@ def _pick_focus(today: date) -> dict | None:
 @app.get("/api/profile")
 def profile():
     today = db.today()
-    counts = {t: db.one(f"SELECT COUNT(*) n FROM {t}")["n"] for t in ("spending", "income", "fund", "imports")}
-    return {"name": db.get_setting("name"), "default_payment": db.get_setting("default_payment", "account"),
-            "goal": engine.goal_status(today), "counts": counts, "ai": ai.status(),
-            "imports": db.q("SELECT * FROM imports ORDER BY created DESC"),
-            "goals": db.q("SELECT g.*, (SELECT COALESCE(SUM(amount),0) FROM fund WHERE goal_id=g.id) saved "
-                          "FROM goals g WHERE status!='active' ORDER BY created DESC"),
-            "devtools": devtools_on()}
+    counts = {
+        t: db.one(f"SELECT COUNT(*) n FROM {t}")["n"]
+        for t in ("spending", "income", "fund", "imports")
+    }
+    return {
+        "name": db.get_setting("name"),
+        "default_payment": db.get_setting("default_payment", "account"),
+        "goal": engine.goal_status(today),
+        "counts": counts,
+        "ai": ai.status(),
+        "imports": db.q("SELECT * FROM imports ORDER BY created DESC"),
+        "goals": db.q(
+            "SELECT g.*, (SELECT COALESCE(SUM(amount),0) FROM fund WHERE goal_id=g.id) saved "
+            "FROM goals g WHERE status!='active' ORDER BY created DESC"
+        ),
+        "devtools": devtools_on(),
+    }
 
 
 @app.patch("/api/settings")
@@ -631,12 +849,19 @@ def load_sample():
 # ------------------------------------------------------------------ testing tools
 def devtools_on() -> bool:
     """The testing card and its endpoints stay off unless BUDGETWISE_DEVTOOLS is turned on."""
-    return os.getenv("BUDGETWISE_DEVTOOLS", "").strip().lower() in ("1", "true", "yes", "on")
+    return os.getenv("BUDGETWISE_DEVTOOLS", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
 
 
 def _need_devtools() -> None:
     if not devtools_on():
-        raise HTTPException(404, "Testing tools are off. Set BUDGETWISE_DEVTOOLS=1 to turn them on.")
+        raise HTTPException(
+            404, "Testing tools are off. Set BUDGETWISE_DEVTOOLS=1 to turn them on."
+        )
 
 
 @app.post("/api/reset")
@@ -646,7 +871,9 @@ def reset(r: ResetIn | None = None):
     If saving the copy fails, the app is still emptied: the person asked for their data gone.
     """
     try:
-        folder = archive.snapshot(r.note if r else None, clear=True)["folder"]   # None if there was nothing to save
+        folder = archive.snapshot(r.note if r else None, clear=True)[
+            "folder"
+        ]  # None if there was nothing to save
     except Exception:
         db.reset()
         folder = None
@@ -658,8 +885,12 @@ def reset(r: ResetIn | None = None):
 def testing():
     """Every saved test session, oldest first."""
     _need_devtools()
-    return {"folder": str(archive.DIR), "dev_log_on": devlog.enabled(),
-            "dev_log_file": str(devlog.path()), "sessions": archive.sessions()}
+    return {
+        "folder": str(archive.DIR),
+        "dev_log_on": devlog.enabled(),
+        "dev_log_file": str(devlog.path()),
+        "sessions": archive.sessions(),
+    }
 
 
 @app.post("/api/testing/snapshot")
@@ -668,8 +899,12 @@ def testing_snapshot(s: SnapshotIn | None = None):
     _need_devtools()
     s = s or SnapshotIn()
     session = archive.snapshot(s.note, clear=s.clear)
-    devlog.event("start_fresh" if s.clear else "save_copy", saved_previous_run_to=session["folder"],
-                 note=s.note, by="Testing tools card")
+    devlog.event(
+        "start_fresh" if s.clear else "save_copy",
+        saved_previous_run_to=session["folder"],
+        note=s.note,
+        by="Testing tools card",
+    )
     return {"ok": True, "session": session}
 
 
@@ -687,5 +922,7 @@ def spa(path: str):
         return FileResponse(target)
     index = DIST / "index.html"
     if not index.is_file():
-        raise HTTPException(404, "The web app isn't built. Run: cd web && npm install && npm run build")
+        raise HTTPException(
+            404, "The web app isn't built. Run: cd web && npm install && npm run build"
+        )
     return FileResponse(index)

@@ -45,7 +45,8 @@
 }
 
 /* The deep green header and goal card (same gradient as the M4 header). */
-.brand-header, .hero {
+.brand-header,
+.hero {
   --ink: 255 255 255;
   --muted: 222 239 230;
   --faint: 185 216 201;
@@ -54,73 +55,162 @@
   --forest-soft: 255 255 255;
   color: white;
 }
-.brand-header { background: linear-gradient(110deg, #064c39 0%, #075d45 58%, #064c39 100%); }
-.brand-header .brand-mark-primary, .hero .brand-mark-primary { stroke: #bdebd5; }
+.brand-header {
+  background: linear-gradient(110deg, #064c39 0%, #075d45 58%, #064c39 100%);
+}
+.brand-header .brand-mark-primary,
+.hero .brand-mark-primary {
+  stroke: #bdebd5;
+}
 .hero {
   background:
-    radial-gradient(circle at 100% 0%, rgb(255 255 255 / 0.10), transparent 22rem),
-    radial-gradient(circle at 0% 120%, rgb(214 145 22 / 0.20), transparent 18rem),
+    radial-gradient(
+      circle at 100% 0%,
+      rgb(255 255 255 / 0.1),
+      transparent 22rem
+    ),
+    radial-gradient(
+      circle at 0% 120%,
+      rgb(214 145 22 / 0.2),
+      transparent 18rem
+    ),
     linear-gradient(135deg, #064c39 0%, #08694d 55%, #064c39 100%);
 }
 .dark .hero {
   background:
-    radial-gradient(circle at 100% 0%, rgb(255 255 255 / 0.06), transparent 22rem),
-    radial-gradient(circle at 0% 120%, rgb(245 190 84 / 0.12), transparent 18rem),
+    radial-gradient(
+      circle at 100% 0%,
+      rgb(255 255 255 / 0.06),
+      transparent 22rem
+    ),
+    radial-gradient(
+      circle at 0% 120%,
+      rgb(245 190 84 / 0.12),
+      transparent 18rem
+    ),
     linear-gradient(135deg, #0b3a2c 0%, #0f4a37 55%, #0b3a2c 100%);
 }
-.hero .font-display, .brand-header .font-display { color: white; }
+.hero .font-display,
+.brand-header .font-display {
+  color: white;
+}
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     @apply bg-canvas text-ink font-sans antialiased;
     overflow-x: hidden;
     background-image:
-      radial-gradient(circle at 88% -12%, rgb(var(--forest-soft) / 0.8), transparent 34rem),
+      radial-gradient(
+        circle at 88% -12%,
+        rgb(var(--forest-soft) / 0.8),
+        transparent 34rem
+      ),
       linear-gradient(180deg, rgb(248 250 249 / 0.65), transparent 22rem);
     background-attachment: fixed;
     font-size: 15.5px;
     line-height: 1.55;
   }
-  .dark body { background-image: radial-gradient(circle at 88% -12%, rgb(var(--forest-soft) / 0.8), transparent 34rem); }
-  h1, h2, h3 { @apply font-display text-ink; letter-spacing: -0.015em; }
-  :focus-visible { outline: 2px solid rgb(var(--forest)); outline-offset: 2px; border-radius: 8px; }
-  ::selection { background: rgb(var(--forest) / 0.18); }
-  input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: pointer; }
-  .dark input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+  .dark body {
+    background-image: radial-gradient(
+      circle at 88% -12%,
+      rgb(var(--forest-soft) / 0.8),
+      transparent 34rem
+    );
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-ink;
+    letter-spacing: -0.015em;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--forest));
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  ::selection {
+    background: rgb(var(--forest) / 0.18);
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.6;
+    cursor: pointer;
+  }
+  .dark input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
 }
 
 @layer components {
-  .num { font-variant-numeric: tabular-nums; }
-  .panel { @apply bg-surface rounded-2xl border border-line; }
-  .card { @apply bg-surface rounded-2xl border border-line shadow-soft; }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .panel {
+    @apply bg-surface rounded-2xl border border-line;
+  }
+  .card {
+    @apply bg-surface rounded-2xl border border-line shadow-soft;
+  }
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[0.95rem] font-semibold
            transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap;
   }
-  .btn-primary { @apply btn bg-forest text-white hover:bg-forest/90 dark:text-canvas; }
-  .btn-gold { @apply btn bg-marigold text-[#16241d] hover:bg-marigold/90; }
-  .btn-quiet { @apply btn bg-sunken text-ink hover:bg-line/70; }
-  .btn-ghost { @apply btn bg-transparent text-muted hover:text-ink hover:bg-sunken; }
-  .btn-line { @apply btn border border-line bg-surface text-ink hover:bg-sunken; }
+  .btn-primary {
+    @apply btn bg-forest text-white hover:bg-forest/90 dark:text-canvas;
+  }
+  .btn-gold {
+    @apply btn bg-marigold text-[#16241d] hover:bg-marigold/90;
+  }
+  .btn-quiet {
+    @apply btn bg-sunken text-ink hover:bg-line/70;
+  }
+  .btn-ghost {
+    @apply btn bg-transparent text-muted hover:text-ink hover:bg-sunken;
+  }
+  .btn-line {
+    @apply btn border border-line bg-surface text-ink hover:bg-sunken;
+  }
   .field {
     @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-ink placeholder:text-faint
            focus:outline-none focus:ring-2 focus:ring-forest/40 focus:border-forest/60;
   }
-  .label { @apply mb-1.5 block text-[0.85rem] font-semibold text-ink; }
-  .chip { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.8rem] font-medium; }
+  .label {
+    @apply mb-1.5 block text-[0.85rem] font-semibold text-ink;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.8rem] font-medium;
+  }
   .pick {
     @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-2 text-[0.9rem]
            font-medium text-ink transition-colors hover:border-forest/50;
   }
-  .pick-on { @apply border-forest bg-forest-soft text-forest hover:border-forest; }
-  .eyebrow { @apply text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-faint; }
-  .prose-chat p { @apply my-1.5; }
-  .prose-chat ul { @apply my-1.5 list-disc pl-5 space-y-0.5; }
-  .prose-chat ol { @apply my-1.5 list-decimal pl-5 space-y-0.5; }
-  .prose-chat strong { @apply font-semibold text-ink; }
+  .pick-on {
+    @apply border-forest bg-forest-soft text-forest hover:border-forest;
+  }
+  .eyebrow {
+    @apply text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-faint;
+  }
+  .prose-chat p {
+    @apply my-1.5;
+  }
+  .prose-chat ul {
+    @apply my-1.5 list-disc pl-5 space-y-0.5;
+  }
+  .prose-chat ol {
+    @apply my-1.5 list-decimal pl-5 space-y-0.5;
+  }
+  .prose-chat strong {
+    @apply font-semibold text-ink;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

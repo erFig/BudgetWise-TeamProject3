@@ -22,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LIMIT = 8000          # longest single piece of text kept, so one line stays readable
+LIMIT = 8000  # longest single piece of text kept, so one line stays readable
 ON = ("1", "true", "yes", "on")
 
 
@@ -31,7 +31,9 @@ def enabled() -> bool:
 
 
 def path() -> Path:
-    return Path(os.getenv("BUDGETWISE_DEVLOG_FILE") or (ROOT / "logs" / "dev_turns.jsonl"))
+    return Path(
+        os.getenv("BUDGETWISE_DEVLOG_FILE") or (ROOT / "logs" / "dev_turns.jsonl")
+    )
 
 
 def _short(value):
@@ -57,9 +59,12 @@ def write(kind: str, **fields) -> None:
     try:
         file = path()
         file.parent.mkdir(parents=True, exist_ok=True)
-        row = {"at": datetime.now().isoformat(timespec="seconds"), "kind": kind,
-               **{k: _short(v) for k, v in fields.items() if v is not None}}
+        row = {
+            "at": datetime.now().isoformat(timespec="seconds"),
+            "kind": kind,
+            **{k: _short(v) for k, v in fields.items() if v is not None},
+        }
         with file.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row, default=str, ensure_ascii=False) + "\n")
     except Exception:
-        pass        # logging must never break a turn
+        pass  # logging must never break a turn

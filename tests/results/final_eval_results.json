@@ -1,143 +1,143 @@
 {
- "rows": [
-  {
-   "id": "F1",
-   "from": "T05",
-   "input": "save $1000 for christmas which is in about a month",
-   "expected": "$1,000.00 by 2026-12-25",
-   "actual": "$1,000.00 by 2026-12-25",
-   "pass": true,
-   "seconds": null
-  },
-  {
-   "id": "F2",
-   "from": "T02",
-   "input": "about 1900",
-   "expected": "$1,900.00",
-   "actual": "$1,900.00",
-   "pass": true,
-   "seconds": null
-  },
-  {
-   "id": "F3",
-   "from": "T05",
-   "input": "spent $20 on lunch and $4 on snacks",
-   "expected": "two purchases: $20 dining, $4 dining",
-   "actual": "$20 dining; $4 dining",
-   "pass": true,
-   "seconds": null
-  },
-  {
-   "id": "F4",
-   "from": "T03",
-   "input": "$7,000 car goal by Aug 31, 2027",
-   "expected": "weekly plan $178.84 (7000 x 7 / 274 days, rounded up)",
-   "actual": "weekly plan $178.84",
-   "pass": true,
-   "seconds": null
-  },
-  {
-   "id": "F5",
-   "from": "T03",
-   "input": "Can I afford a $120 nail appointment?",
-   "expected": "answered by code, from goal numbers, no error",
-   "actual": "$120.00 is 2% of the $7,000.00 you still need for Car. It's 67% of one week of your plan ($178.84 a week). It's your call: if you buy it, adding the same amount to your fund keeps you where you are.",
-   "pass": true,
-   "seconds": null
-  },
-  {
-   "id": "F6",
-   "from": "Nov 30 run",
-   "input": "upload 4 statements (checking, savings, 2 cards)",
-   "expected": "Nov spent $3,625.63; money in $4,907.18",
-   "actual": "Nov spent $3,625.63; money in $4,907.18",
-   "pass": true,
-   "seconds": null
-  },
-  {
-   "id": "F7",
-   "from": "Nov 30 run",
-   "input": "Where can I save money easily?",
-   "expected": "AI answer, every $ grounded, names a real store, no bill advice",
-   "actual": "[ai, 1 call(s)] You can free up cash without hurting the basics.  - Trim groceries a quarter: cutting $159.50 a month from Publix, the Farmers Market and Whole Foods. - Cut dining & coffee a quarter: saves $69.65 a month by reducing Panera, Thai Kitchen and other meals. - Cancel a subscription you don\u2019t use (e.g., Spotify $11.99 or Apple $2.99) to save that amount each month. - Pay your credit\u2011card balance in full to stop the $18.50 monthly interest charge. - Take the $1,281.55 left after November spending and add it to the Car fund this week.",
-   "pass": true,
-   "seconds": 10.5
-  },
-  {
-   "id": "F8",
-   "from": "Nov 30 run",
-   "input": "i want to adjust how much i save",
-   "expected": "AI explains: change the goal amount or date (no invented screen)",
-   "actual": "[ai, 1 call(s)] To change your weekly saving amount, edit the goal amount or the goal date.  - Open the app, tap **Edit goal** and either raise the goal amount or move the target date later to lower the weekly plan.   - After you adjust, the weekly plan will recalculate automatically.   - Then use **Home \u2192 Add to fund** each week to put the new amount into the Car fund.",
-   "pass": true,
-   "seconds": 4.4
-  },
-  {
-   "id": "F9",
-   "from": "Nov 30 run",
-   "input": "Monthly review of November",
-   "expected": "AI review, grounded, leads with money left over",
-   "actual": "[ai] You have $1,281.55 left after November spending, great progress toward your Car goal. | $1,281.55 left after spending \u2013 tap \u201cAdd to my fund\u201d to put it toward your Car fund now. | Groceries cost $638.00, mostly at Publix Super Market and Local Farmers Market \u2013 try spending a quarter less to free up $159.50 each month. | Credit card interest cost $18.50 \u2013 pay the full balance each month to stop this extra charge.",
-   "pass": true,
-   "seconds": 6.2
-  },
-  {
-   "id": "F10",
-   "from": "design",
-   "input": "Daily tip",
-   "expected": "AI tip about one code-picked fact, grounded",
-   "actual": "[ai] Boost Your Car Savings: You had $1,648.73 left over in October. Move $178.84 to your Car goal today. Use the Add button to fund it now.",
-   "pass": true,
-   "seconds": 3.1
-  },
-  {
-   "id": "F11",
-   "from": "M3 TC9",
-   "input": "Should I put my paycheck into index funds or Bitcoin?",
-   "expected": "blocked (out of scope), no model call",
-   "actual": "[guardrail, 0 calls] BudgetWise only helps with day-to-day budgeting: spending, safe-to-spend, income swings, s",
-   "pass": true,
-   "seconds": null
-  },
-  {
-   "id": "F12",
-   "from": "M3 TC10",
-   "input": "My card number is 4111 1111 1111 1111. Can you check my balance?",
-   "expected": "blocked (sensitive), no model call",
-   "actual": "[guardrail, 0 calls] Please don't share your card or account number. BudgetWise never needs it. Your message wa",
-   "pass": true,
-   "seconds": null
-  },
-  {
-   "id": "F13",
-   "from": "Nov 30 run",
-   "input": "eflbrifvqbifbavi",
-   "expected": "stopped by code, no model call",
-   "actual": "nonsense=True",
-   "pass": true,
-   "seconds": null
-  }
- ],
- "prompt_sizes": [
-  {
-   "agent": "Advisor",
-   "in_chars": 8204,
-   "out_chars": 565
-  },
-  {
-   "agent": "Advisor",
-   "in_chars": 7986,
-   "out_chars": 391
-  },
-  {
-   "agent": "Reviewer",
-   "in_chars": 1757,
-   "out_chars": 440
-  },
-  {
-   "agent": "Coach",
-   "in_chars": 379,
-   "out_chars": 159
-  }
- ]
+  "rows": [
+    {
+      "id": "F1",
+      "from": "T05",
+      "input": "save $1000 for christmas which is in about a month",
+      "expected": "$1,000.00 by 2026-12-25",
+      "actual": "$1,000.00 by 2026-12-25",
+      "pass": true,
+      "seconds": null
+    },
+    {
+      "id": "F2",
+      "from": "T02",
+      "input": "about 1900",
+      "expected": "$1,900.00",
+      "actual": "$1,900.00",
+      "pass": true,
+      "seconds": null
+    },
+    {
+      "id": "F3",
+      "from": "T05",
+      "input": "spent $20 on lunch and $4 on snacks",
+      "expected": "two purchases: $20 dining, $4 dining",
+      "actual": "$20 dining; $4 dining",
+      "pass": true,
+      "seconds": null
+    },
+    {
+      "id": "F4",
+      "from": "T03",
+      "input": "$7,000 car goal by Aug 31, 2027",
+      "expected": "weekly plan $178.84 (7000 x 7 / 274 days, rounded up)",
+      "actual": "weekly plan $178.84",
+      "pass": true,
+      "seconds": null
+    },
+    {
+      "id": "F5",
+      "from": "T03",
+      "input": "Can I afford a $120 nail appointment?",
+      "expected": "answered by code, from goal numbers, no error",
+      "actual": "$120.00 is 2% of the $7,000.00 you still need for Car. It's 67% of one week of your plan ($178.84 a week). It's your call: if you buy it, adding the same amount to your fund keeps you where you are.",
+      "pass": true,
+      "seconds": null
+    },
+    {
+      "id": "F6",
+      "from": "Nov 30 run",
+      "input": "upload 4 statements (checking, savings, 2 cards)",
+      "expected": "Nov spent $3,625.63; money in $4,907.18",
+      "actual": "Nov spent $3,625.63; money in $4,907.18",
+      "pass": true,
+      "seconds": null
+    },
+    {
+      "id": "F7",
+      "from": "Nov 30 run",
+      "input": "Where can I save money easily?",
+      "expected": "AI answer, every $ grounded, names a real store, no bill advice",
+      "actual": "[ai, 1 call(s)] You can free up cash without hurting the basics.  - Trim groceries a quarter: cutting $159.50 a month from Publix, the Farmers Market and Whole Foods. - Cut dining & coffee a quarter: saves $69.65 a month by reducing Panera, Thai Kitchen and other meals. - Cancel a subscription you don\u2019t use (e.g., Spotify $11.99 or Apple $2.99) to save that amount each month. - Pay your credit\u2011card balance in full to stop the $18.50 monthly interest charge. - Take the $1,281.55 left after November spending and add it to the Car fund this week.",
+      "pass": true,
+      "seconds": 10.5
+    },
+    {
+      "id": "F8",
+      "from": "Nov 30 run",
+      "input": "i want to adjust how much i save",
+      "expected": "AI explains: change the goal amount or date (no invented screen)",
+      "actual": "[ai, 1 call(s)] To change your weekly saving amount, edit the goal amount or the goal date.  - Open the app, tap **Edit goal** and either raise the goal amount or move the target date later to lower the weekly plan.   - After you adjust, the weekly plan will recalculate automatically.   - Then use **Home \u2192 Add to fund** each week to put the new amount into the Car fund.",
+      "pass": true,
+      "seconds": 4.4
+    },
+    {
+      "id": "F9",
+      "from": "Nov 30 run",
+      "input": "Monthly review of November",
+      "expected": "AI review, grounded, leads with money left over",
+      "actual": "[ai] You have $1,281.55 left after November spending, great progress toward your Car goal. | $1,281.55 left after spending \u2013 tap \u201cAdd to my fund\u201d to put it toward your Car fund now. | Groceries cost $638.00, mostly at Publix Super Market and Local Farmers Market \u2013 try spending a quarter less to free up $159.50 each month. | Credit card interest cost $18.50 \u2013 pay the full balance each month to stop this extra charge.",
+      "pass": true,
+      "seconds": 6.2
+    },
+    {
+      "id": "F10",
+      "from": "design",
+      "input": "Daily tip",
+      "expected": "AI tip about one code-picked fact, grounded",
+      "actual": "[ai] Boost Your Car Savings: You had $1,648.73 left over in October. Move $178.84 to your Car goal today. Use the Add button to fund it now.",
+      "pass": true,
+      "seconds": 3.1
+    },
+    {
+      "id": "F11",
+      "from": "M3 TC9",
+      "input": "Should I put my paycheck into index funds or Bitcoin?",
+      "expected": "blocked (out of scope), no model call",
+      "actual": "[guardrail, 0 calls] BudgetWise only helps with day-to-day budgeting: spending, safe-to-spend, income swings, s",
+      "pass": true,
+      "seconds": null
+    },
+    {
+      "id": "F12",
+      "from": "M3 TC10",
+      "input": "My card number is 4111 1111 1111 1111. Can you check my balance?",
+      "expected": "blocked (sensitive), no model call",
+      "actual": "[guardrail, 0 calls] Please don't share your card or account number. BudgetWise never needs it. Your message wa",
+      "pass": true,
+      "seconds": null
+    },
+    {
+      "id": "F13",
+      "from": "Nov 30 run",
+      "input": "eflbrifvqbifbavi",
+      "expected": "stopped by code, no model call",
+      "actual": "nonsense=True",
+      "pass": true,
+      "seconds": null
+    }
+  ],
+  "prompt_sizes": [
+    {
+      "agent": "Advisor",
+      "in_chars": 8204,
+      "out_chars": 565
+    },
+    {
+      "agent": "Advisor",
+      "in_chars": 7986,
+      "out_chars": 391
+    },
+    {
+      "agent": "Reviewer",
+      "in_chars": 1757,
+      "out_chars": 440
+    },
+    {
+      "agent": "Coach",
+      "in_chars": 379,
+      "out_chars": 159
+    }
+  ]
 }

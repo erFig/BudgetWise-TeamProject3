@@ -25,7 +25,12 @@ export type Goal = {
     done: boolean;
     math: string | null;
   };
-  schedule: { expected: number; behind_by: number; finished_weeks: number; math: string } | null;
+  schedule: {
+    expected: number;
+    behind_by: number;
+    finished_weeks: number;
+    math: string;
+  } | null;
 };
 
 export type TestSession = {
@@ -36,8 +41,19 @@ export type TestSession = {
   saved_at: string;
   note: string | null;
   dev_log_was_on: boolean;
-  goal: { name: string; target: number; saved: number; percent: number; state: string; week: number } | null;
-  data: { counts: Record<string, number>; spending_total: number; days_with_spending: number };
+  goal: {
+    name: string;
+    target: number;
+    saved: number;
+    percent: number;
+    state: string;
+    week: number;
+  } | null;
+  data: {
+    counts: Record<string, number>;
+    spending_total: number;
+    days_with_spending: number;
+  };
   ai: {
     turns: number;
     answered_by_ai: number;
@@ -59,12 +75,32 @@ export type Testing = {
   sessions: TestSession[];
 };
 
-export type Action = { label: string; action?: "fund" | "log" | "retry"; to?: string; amount?: number; text?: string };
+export type Action = {
+  label: string;
+  action?: "fund" | "log" | "retry";
+  to?: string;
+  amount?: number;
+  text?: string;
+};
 
 export type Daily =
-  | { kind: "question"; date: string; day_text: string; title: string; message: string }
+  | {
+      kind: "question";
+      date: string;
+      day_text: string;
+      title: string;
+      message: string;
+    }
   | { kind: "advice"; pending: true }
-  | { kind: "advice"; pending?: false; title: string; message: string; action: Action | null; source: string; focus?: string };
+  | {
+      kind: "advice";
+      pending?: false;
+      title: string;
+      message: string;
+      action: Action | null;
+      source: string;
+      focus?: string;
+    };
 
 export type Entry = {
   id: string;
@@ -106,9 +142,19 @@ export type Draft =
   | { intent: "spend"; items: DraftItem[]; message: string | null }
   | { intent: "income"; amount: number; date: string; note: string }
   | { intent: "fund_add" | "fund_take"; amount: number; date: string }
-  | { intent: "goal"; name: string | null; target: number | null; deadline: string | null; needs: string[] }
+  | {
+      intent: "goal";
+      name: string | null;
+      target: number | null;
+      deadline: string | null;
+      needs: string[];
+    }
   | { intent: "unclear"; amount: number; date: string; note: string }
-  | { intent: "afford"; amount: number; afford: { text: string; days_later: number | null } }
+  | {
+      intent: "afford";
+      amount: number;
+      afford: { text: string; days_later: number | null };
+    }
   | { intent: "question" };
 
 export type ChatReply = {
@@ -121,9 +167,21 @@ export type ChatReply = {
   seconds?: number;
 };
 
-export type ChatMsg = { id: string; role: "user" | "assistant"; text: string; meta: ChatReply | null; created: string };
+export type ChatMsg = {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  meta: ChatReply | null;
+  created: string;
+};
 
-export type Cat = { id: string; label: string; amount: number; share: number; everyday: boolean };
+export type Cat = {
+  id: string;
+  label: string;
+  amount: number;
+  share: number;
+  everyday: boolean;
+};
 
 export type Month = {
   month: string;
@@ -138,9 +196,19 @@ export type Month = {
   categories: Cat[];
   top: Cat | null;
   top_everyday: Cat | null;
-  biggest: { title: string; amount: number; date: string; date_text: string } | null;
+  biggest: {
+    title: string;
+    amount: number;
+    date: string;
+    date_text: string;
+  } | null;
   frequent: { name: string; count: number; amount: number } | null;
-  previous: { month: string; label: string; total: number; change: number } | null;
+  previous: {
+    month: string;
+    label: string;
+    total: number;
+    change: number;
+  } | null;
   days: { date: string; day: number; amount: number }[];
   card_payments: number;
   has_card_import: boolean;
@@ -191,7 +259,13 @@ export type ImportResult = {
   last_date: string;
 };
 
-export type Review = { summary: string; points: string[]; source: string; date: string; month: string } | null;
+export type Review = {
+  summary: string;
+  points: string[];
+  source: string;
+  date: string;
+  month: string;
+} | null;
 
 export type SpendingPage = {
   month: string;
@@ -215,14 +289,18 @@ export type State = {
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, {
     ...init,
-    headers: init?.body instanceof FormData ? init.headers : { "Content-Type": "application/json", ...init?.headers },
+    headers:
+      init?.body instanceof FormData
+        ? init.headers
+        : { "Content-Type": "application/json", ...init?.headers },
   });
   if (!res.ok) {
     let msg = `Something went wrong (${res.status}).`;
     try {
       const j = await res.json();
       if (typeof j.detail === "string") msg = j.detail;
-      else if (Array.isArray(j.detail) && j.detail[0]?.msg) msg = String(j.detail[0].msg).replace(/^Value error, /, "");
+      else if (Array.isArray(j.detail) && j.detail[0]?.msg)
+        msg = String(j.detail[0].msg).replace(/^Value error, /, "");
     } catch {
       /* not JSON */
     }
@@ -231,47 +309,86 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json();
 }
 
-const post = <T,>(path: string, body?: unknown) =>
-  call<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
+const post = <T>(path: string, body?: unknown) =>
+  call<T>(path, {
+    method: "POST",
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
 
 export const api = {
   state: () => call<State>("/state"),
   home: () => call<Home>("/home"),
-  spending: (month?: string) => call<SpendingPage>(`/spending${month ? `?month=${month}` : ""}`),
+  spending: (month?: string) =>
+    call<SpendingPage>(`/spending${month ? `?month=${month}` : ""}`),
   profile: () => call<any>("/profile"),
-  createGoal: (g: { name: string; target: number; deadline: string | null; saved: number; why?: string | null }) =>
-    post<{ goal: Goal }>("/goal", g),
+  createGoal: (g: {
+    name: string;
+    target: number;
+    deadline: string | null;
+    saved: number;
+    why?: string | null;
+  }) => post<{ goal: Goal }>("/goal", g),
   patchGoal: (id: string, g: Record<string, unknown>) =>
-    call<{ goal: Goal }>(`/goal/${id}`, { method: "PATCH", body: JSON.stringify(g) }),
+    call<{ goal: Goal }>(`/goal/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(g),
+    }),
   finishGoal: (id: string) => post(`/goal/${id}/finish`),
-  fund: (f: { amount: number; direction: "add" | "take"; date?: string; note?: string }) =>
-    post<{ id: string; goal: Goal }>("/fund", f),
-  spend: (items: { amount: number; category: string; note?: string; date?: string; payment: string }[]) =>
-    post<{ ids: string[]; total: number }>("/spending", { items }),
-  income: (i: { amount: number; date?: string; note?: string }) => post<{ id: string }>("/income", i),
-  remove: (kind: string, id: string) => call<{ kind: string; row: unknown }>(`/entry/${kind}/${id}`, { method: "DELETE" }),
-  restore: (kind: string, row: unknown) => post("/entry/restore", { kind, row }),
+  fund: (f: {
+    amount: number;
+    direction: "add" | "take";
+    date?: string;
+    note?: string;
+  }) => post<{ id: string; goal: Goal }>("/fund", f),
+  spend: (
+    items: {
+      amount: number;
+      category: string;
+      note?: string;
+      date?: string;
+      payment: string;
+    }[],
+  ) => post<{ ids: string[]; total: number }>("/spending", { items }),
+  income: (i: { amount: number; date?: string; note?: string }) =>
+    post<{ id: string }>("/income", i),
+  remove: (kind: string, id: string) =>
+    call<{ kind: string; row: unknown }>(`/entry/${kind}/${id}`, {
+      method: "DELETE",
+    }),
+  restore: (kind: string, row: unknown) =>
+    post("/entry/restore", { kind, row }),
   read: (text: string) => post<Draft>("/read", { text }),
   chat: (text: string) => post<ChatReply>("/chat", { text }),
   chatHistory: () => call<{ messages: ChatMsg[] }>("/chat"),
   clearChat: () => call("/chat", { method: "DELETE" }),
-  dailyAnswer: (answer: "nothing" | "logged" | "skip") => post<Daily>("/daily/answer", { answer }),
-  dailyAdvice: (refresh = false) => post<Daily>(`/daily/advice${refresh ? "?refresh=true" : ""}`),
+  dailyAnswer: (answer: "nothing" | "logged" | "skip") =>
+    post<Daily>("/daily/answer", { answer }),
+  dailyAdvice: (refresh = false) =>
+    post<Daily>(`/daily/advice${refresh ? "?refresh=true" : ""}`),
   upload: (file: File, kind: "auto" | "bank" | "card" = "auto") => {
     const fd = new FormData();
     fd.append("file", file);
     fd.append("kind", kind);
-    return call<{ result: ImportResult; month: string | null }>("/import", { method: "POST", body: fd });
+    return call<{ result: ImportResult; month: string | null }>("/import", {
+      method: "POST",
+      body: fd,
+    });
   },
   removeImport: (id: string) =>
-    call<{ filename: string; removed: number }>(`/imports/${id}`, { method: "DELETE" }),
+    call<{ filename: string; removed: number }>(`/imports/${id}`, {
+      method: "DELETE",
+    }),
   review: (month: string) => post<{ review: Review }>(`/review?month=${month}`),
   settings: (s: { name?: string; default_payment?: string }) =>
     call("/settings", { method: "PATCH", body: JSON.stringify(s) }),
-  parseMoney: (text: string) => post<{ amount: number | null; approx: boolean }>("/parse-money", { text }),
+  parseMoney: (text: string) =>
+    post<{ amount: number | null; approx: boolean }>("/parse-money", { text }),
   sample: () => post("/sample"),
   reset: () => post<{ saved_to: string | null }>("/reset"),
   testing: () => call<Testing>("/testing"),
   snapshot: (note: string, clear: boolean) =>
-    post<{ session: TestSession }>("/testing/snapshot", { note: note || null, clear }),
+    post<{ session: TestSession }>("/testing/snapshot", {
+      note: note || null,
+      clear,
+    }),
 };

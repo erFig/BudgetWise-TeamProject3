@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from bw import ai, archive, db, devlog   # importing bw.ai is what reads the .env files
+from bw import ai, archive, db, devlog  # importing bw.ai is what reads the .env files
 
 
 def show_list() -> int:
@@ -28,17 +28,25 @@ def show_list() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description="Save this test run and start the app fresh.")
+    p = argparse.ArgumentParser(
+        description="Save this test run and start the app fresh."
+    )
     p.add_argument("--note", default=None, help="a short label for the saved folder")
-    p.add_argument("--keep", action="store_true", help="save a copy but do not empty the app")
-    p.add_argument("--list", action="store_true", dest="show", help="show every saved session")
+    p.add_argument(
+        "--keep", action="store_true", help="save a copy but do not empty the app"
+    )
+    p.add_argument(
+        "--list", action="store_true", dest="show", help="show every saved session"
+    )
     a = p.parse_args(argv)
 
     if a.show:
         return show_list()
 
     if not db.db_path().is_file():
-        print(f"There is no database yet at {db.db_path()}, so there is nothing to save.")
+        print(
+            f"There is no database yet at {db.db_path()}, so there is nothing to save."
+        )
         print("The app makes it the first time it runs.")
         return 0
 
@@ -51,16 +59,26 @@ def main(argv: list[str] | None = None) -> int:
     else:
         folder = archive.DIR / s["folder"]
         print(f"Saved session {s['number']} to {folder}")
-        print(f"  {rows} entries, {s['ai']['turns']} AI turns"
-              + ("" if s["dev_log_was_on"] else "  (the developer log was off, so no AI numbers)"))
+        print(
+            f"  {rows} entries, {s['ai']['turns']} AI turns"
+            + (
+                ""
+                if s["dev_log_was_on"]
+                else "  (the developer log was off, so no AI numbers)"
+            )
+        )
         if not devlog.enabled():
-            print("  To record the AI next time, set BUDGETWISE_DEVLOG=1 before starting the app.")
+            print(
+                "  To record the AI next time, set BUDGETWISE_DEVLOG=1 before starting the app."
+            )
         print(f"  Read {folder / 'summary.md'} for this run,")
         print(f"  or {archive.DIR / 'README.md'} to compare every run.")
     if a.keep:
         print("\nThe app was left as it is (--keep).")
     else:
-        print("\nThe app is now empty. Start it with 'python run.py' and it opens at the setup screens.")
+        print(
+            "\nThe app is now empty. Start it with 'python run.py' and it opens at the setup screens."
+        )
     return 0
 
 

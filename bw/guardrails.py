@@ -118,7 +118,7 @@ def evidence_numbers(evidence: list[str], money_only: bool = False) -> set[Decim
         text = str(text)
         for m in _NUMBER.finditer(text):
             raw = m.group(0)
-            before = text[max(0, m.start() - 2):m.start()]
+            before = text[max(0, m.start() - 2) : m.start()]
             if money_only and "$" not in before and "." not in raw:
                 continue
             value = _to_cents(raw)
@@ -127,13 +127,17 @@ def evidence_numbers(evidence: list[str], money_only: bool = False) -> set[Decim
     return found
 
 
-def find_ungrounded_amounts(answer: str, evidence: list[str], loose: list[str] | None = None) -> list[str]:
+def find_ungrounded_amounts(
+    answer: str, evidence: list[str], loose: list[str] | None = None
+) -> list[str]:
     """Return the dollar amounts in the answer that do not appear in any tool result
     (or in the user's own question). An empty list means the answer is grounded.
     Amounts with cents must match exactly. A whole-dollar amount ("$27") is accepted when it
     is a value from the evidence rounded to the dollar (27.40 -> $27), since people talk that way.
     """
-    allowed = evidence_numbers(evidence, money_only=True) | evidence_numbers(loose or [])
+    allowed = evidence_numbers(evidence, money_only=True) | evidence_numbers(
+        loose or []
+    )
     rounded = {v.quantize(Decimal("1")) for v in allowed} | {
         v.to_integral_value(rounding="ROUND_FLOOR") for v in allowed
     }
@@ -201,13 +205,19 @@ def looks_like_nonsense(text: str) -> bool:
         return False
     words = re.findall(r"[a-z']+", text.lower())
     if not words:
-        return bool(text.strip())                    # only symbols: '???', '...'
-    if any(w.strip("'") in _COMMON or any(c in w for c in ("spend", "save", "budget", "money")) for w in words):
+        return bool(text.strip())  # only symbols: '???', '...'
+    if any(
+        w.strip("'") in _COMMON
+        or any(c in w for c in ("spend", "save", "budget", "money"))
+        for w in words
+    ):
         return False
 
     def unsayable(w: str) -> bool:
         vowels = sum(1 for c in w if c in "aeiouy")
         run = max((len(m) for m in re.findall(r"[^aeiouy]+", w)), default=0)
-        return len(w) >= 3 and (vowels / len(w) < 0.15 or run >= 4 or re.search(r"q(?!u)", w) is not None)
+        return len(w) >= 3 and (
+            vowels / len(w) < 0.15 or run >= 4 or re.search(r"q(?!u)", w) is not None
+        )
 
     return sum(1 for w in words if unsayable(w)) >= max(1, len(words) / 2)

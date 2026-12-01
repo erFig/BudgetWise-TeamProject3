@@ -7,11 +7,20 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: v("canvas"), surface: v("surface"), sunken: v("sunken"), line: v("line"),
-        ink: v("ink"), muted: v("muted"), faint: v("faint"),
-        forest: v("forest"), "forest-soft": v("forest-soft"),
-        marigold: v("marigold"), "marigold-soft": v("marigold-soft"),
-        berry: v("berry"), "berry-soft": v("berry-soft"), sky: v("sky"),
+        canvas: v("canvas"),
+        surface: v("surface"),
+        sunken: v("sunken"),
+        line: v("line"),
+        ink: v("ink"),
+        muted: v("muted"),
+        faint: v("faint"),
+        forest: v("forest"),
+        "forest-soft": v("forest-soft"),
+        marigold: v("marigold"),
+        "marigold-soft": v("marigold-soft"),
+        berry: v("berry"),
+        "berry-soft": v("berry-soft"),
+        sky: v("sky"),
       },
       fontFamily: {
         display: ['"Bricolage Grotesque Variable"', "system-ui", "sans-serif"],
@@ -23,9 +32,15 @@ export default {
         soft: "0 18px 45px -34px rgb(var(--shadow) / 0.48), 0 3px 10px -7px rgb(var(--shadow) / 0.2)",
       },
       keyframes: {
-        rise: { from: { opacity: "0", transform: "translateY(6px)" }, to: { opacity: "1", transform: "none" } },
+        rise: {
+          from: { opacity: "0", transform: "translateY(6px)" },
+          to: { opacity: "1", transform: "none" },
+        },
         pulseDot: { "0%,100%": { opacity: ".35" }, "50%": { opacity: "1" } },
-        grow: { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
+        grow: {
+          from: { transform: "scaleX(0)" },
+          to: { transform: "scaleX(1)" },
+        },
       },
       animation: {
         rise: "rise .35s ease-out both",

@@ -38,14 +38,40 @@ def load() -> None:
 
     goal_start = today - timedelta(days=34)
     gid = db.new_id()
-    db.x("INSERT INTO goals(id,name,target,deadline,why,created,status) VALUES(?,?,?,?,?,?,'active')",
-         (gid, "Emergency fund", 1000.0, (today + timedelta(days=96)).isoformat(),
-          "So one slow week of deliveries never means missing rent", goal_start.isoformat() + "T00:00:00"))
-    deposits = [(34, 50.0, "Starting amount"), (30, 20.0, None), (26, 25.0, None), (21, 15.0, None),
-                (17, 30.0, None), (13, 20.0, None), (9, 25.0, None), (5, 15.0, None), (2, 20.0, None)]
+    db.x(
+        "INSERT INTO goals(id,name,target,deadline,why,created,status) VALUES(?,?,?,?,?,?,'active')",
+        (
+            gid,
+            "Emergency fund",
+            1000.0,
+            (today + timedelta(days=96)).isoformat(),
+            "So one slow week of deliveries never means missing rent",
+            goal_start.isoformat() + "T00:00:00",
+        ),
+    )
+    deposits = [
+        (34, 50.0, "Starting amount"),
+        (30, 20.0, None),
+        (26, 25.0, None),
+        (21, 15.0, None),
+        (17, 30.0, None),
+        (13, 20.0, None),
+        (9, 25.0, None),
+        (5, 15.0, None),
+        (2, 20.0, None),
+    ]
     for ago, amt, note in deposits:
-        db.x("INSERT INTO fund(id,goal_id,amount,date,note,created) VALUES(?,?,?,?,?,?)",
-             (db.new_id(), gid, amt, (today - timedelta(days=ago)).isoformat(), note, db.now()))
+        db.x(
+            "INSERT INTO fund(id,goal_id,amount,date,note,created) VALUES(?,?,?,?,?,?)",
+            (
+                db.new_id(),
+                gid,
+                amt,
+                (today - timedelta(days=ago)).isoformat(),
+                note,
+                db.now(),
+            ),
+        )
 
     rows = []
     d = start
@@ -54,21 +80,52 @@ def load() -> None:
         n = rng.choice([0, 1, 1, 2, 2, 3]) + (1 if d.weekday() >= 4 else 0)
         for _ in range(n):
             m, cat, lo, hi, _w = rng.choices(SPOTS, weights)[0]
-            amt = round(rng.uniform(lo, hi) * (1.35 if d.weekday() >= 5 and cat == "dining" else 1), 2)
+            amt = round(
+                rng.uniform(lo, hi)
+                * (1.35 if d.weekday() >= 5 and cat == "dining" else 1),
+                2,
+            )
             rows.append((d, amt, cat, m))
         d += timedelta(days=1)
     for back in (40, 10):
-        rows.append((today - timedelta(days=back), 690.0, "housing", "ZELLE PAYMENT TO OAK HOLLOW RENT"))
-        rows.append((today - timedelta(days=back - 3), 11.99, "subscriptions", "SPOTIFY USA"))
-        rows.append((today - timedelta(days=back - 5), 15.49, "subscriptions", "NETFLIX.COM"))
-        rows.append((today - timedelta(days=back - 6), 45.0, "utilities", "MINT MOBILE"))
-    recent_manual = {(today - timedelta(days=1)).isoformat(), (today - timedelta(days=2)).isoformat()}
+        rows.append(
+            (
+                today - timedelta(days=back),
+                690.0,
+                "housing",
+                "ZELLE PAYMENT TO OAK HOLLOW RENT",
+            )
+        )
+        rows.append(
+            (today - timedelta(days=back - 3), 11.99, "subscriptions", "SPOTIFY USA")
+        )
+        rows.append(
+            (today - timedelta(days=back - 5), 15.49, "subscriptions", "NETFLIX.COM")
+        )
+        rows.append(
+            (today - timedelta(days=back - 6), 45.0, "utilities", "MINT MOBILE")
+        )
+    recent_manual = {
+        (today - timedelta(days=1)).isoformat(),
+        (today - timedelta(days=2)).isoformat(),
+    }
     for dd, amt, cat, m in rows:
         iso = dd.isoformat()
         manual = iso in recent_manual and cat in ("dining", "groceries", "transport")
-        db.x("INSERT INTO spending(id,date,amount,category,note,merchant,payment,source,created) VALUES(?,?,?,?,?,?,?,?,?)",
-             (db.new_id(), iso, amt, cat, _note(m) if manual else None, None if manual else m,
-              "account", "manual" if manual else "csv", db.now()))
+        db.x(
+            "INSERT INTO spending(id,date,amount,category,note,merchant,payment,source,created) VALUES(?,?,?,?,?,?,?,?,?)",
+            (
+                db.new_id(),
+                iso,
+                amt,
+                cat,
+                _note(m) if manual else None,
+                None if manual else m,
+                "account",
+                "manual" if manual else "csv",
+                db.now(),
+            ),
+        )
 
     gigs = []
     d = start
@@ -84,8 +141,14 @@ def load() -> None:
 
 def _note(merchant: str) -> str:
     low = merchant.lower()
-    for word, note in (("boba", "Boba"), ("starbucks", "Coffee"), ("chipotle", "Lunch"), ("doordash", "Takeout"),
-                       ("publix", "Groceries"), ("wawa", "Gas")):
+    for word, note in (
+        ("boba", "Boba"),
+        ("starbucks", "Coffee"),
+        ("chipotle", "Lunch"),
+        ("doordash", "Takeout"),
+        ("publix", "Groceries"),
+        ("wawa", "Gas"),
+    ):
         if word in low:
             return note
     return "Purchase"

@@ -121,11 +121,22 @@ def get_setting(key: str, default=None):
 
 
 def set_setting(key: str, value) -> None:
-    x("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-      (key, json.dumps(value)))
+    x(
+        "INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+        (key, json.dumps(value)),
+    )
 
 
 def reset() -> None:
     with connect() as con:
-        for t in ("settings", "goals", "fund", "spending", "income", "imports", "daily", "chat"):
+        for t in (
+            "settings",
+            "goals",
+            "fund",
+            "spending",
+            "income",
+            "imports",
+            "daily",
+            "chat",
+        ):
             con.execute(f"DELETE FROM {t}")

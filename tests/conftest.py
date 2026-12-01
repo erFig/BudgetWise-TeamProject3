@@ -6,7 +6,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-os.environ["BUDGETWISE_AI"] = "off"          # tests never call a real model
+os.environ["BUDGETWISE_AI"] = "off"  # tests never call a real model
 os.environ["BUDGETWISE_TODAY"] = "2026-11-26"
 
 
@@ -22,4 +22,5 @@ def fresh_db(tmp_path, monkeypatch):
 def client():
     from fastapi.testclient import TestClient
     from bw.api import app
+
     return TestClient(app)
